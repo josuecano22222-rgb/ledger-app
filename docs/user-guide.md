@@ -9,9 +9,9 @@ This guide explains how to use Ledger from an end-user perspective.
 ### First login
 
 1. Launch the application.
-2. On the **Login** screen, enter your username and password.
-3. If this is a fresh install, use the default credentials printed in the terminal when the app first ran (`admin` / `admin123`).
-4. Go to **Settings → Change Password** and set a strong password (minimum 8 characters).
+2. On a fresh install the app opens the **owner setup** screen: choose a password (at least 8 characters, entered twice) for the built-in owner account. The username stays `admin` because the automatic monthly processing uses it. No default password exists, and the old default is refused.
+3. If you upgraded from version 2.12.0 or earlier and still use the old default password, the app asks you to choose a new password at your next sign-in. You cannot reach any data until you do.
+4. Later password changes are under **Settings → Change Password** (minimum 8 characters). Changing your password signs out your other sessions and updates the password saved by **Remember / remind me**.
 
 ### Remembering login credentials
 
@@ -20,7 +20,23 @@ On the **Login** screen, press **Remember / remind me (save login)** if you want
 - Credentials are encrypted locally (AES-GCM with a key kept in the app's private device storage) and never leave the device.
 - They are filled in automatically the next time the login screen appears; use the eye icon to reveal the password as a reminder.
 - Press **Forget saved login** to remove the saved credentials at any time.
-- If you change your password in **Settings → Change Password**, the remembered password is updated automatically.
+- If you change your password in **Settings → Change Password**, or when the app forces a change of a default password, the remembered password is updated automatically.
+- **Warning:** anyone who can use this device can sign in to the app and reveal the saved password with the eye icon. On a shared computer, leave this option off and use **Forget saved login** when you are done.
+
+### Backups
+
+- **Settings → Backup → Create backup** now writes a consistent snapshot, including data still waiting in the SQLite write-ahead log.
+- **Restore** validates the chosen file, keeps a safety copy of your current data (`pre-restore-*.db`), replaces the database, and restarts the app (desktop) or reloads it (mobile).
+- **Important:** backups created by versions earlier than 2.13.0 on desktop may be incomplete (they could miss the most recent transactions). Do not rely on them: create a new backup after upgrading.
+- Before any schema migration the app stores a `pre-migration-*.db` copy in the same backups folder.
+
+### Checking old imports
+
+Imports made by versions before 2.13.0 parsed amounts leniently, so a few rows might hold a wrong value:
+
+1. Open **Settings → Data check** — it lists transactions with dates that are not real `YYYY-MM-DD` days and amounts that look misparsed (fractions of a cent such as `1.234` from `1,234`, zero amounts, or impossibly large values). Nothing is changed automatically; you decide what to fix.
+2. Compare those rows with the file you originally imported; typical symptoms are a value 1000× too large or a decimal comma read as a thousands separator.
+3. Fix a row by editing it in **Transactions**, or delete it and import the corrected file again.
 
 ### Navigation
 

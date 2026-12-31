@@ -29,13 +29,31 @@ export function createUsersRepository(db) {
     },
 
     updateRole(id, role) {
-      db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id)
-      return this.findById(id)
+      // Refuse to remove the last active administrator (atomic check + update).
+      const result = db
+        .prepare(
+          `UPDATE users SET role = ?
+           WHERE id = ? AND NOT (
+             role = 'administrator' AND is_active = 1 AND ? != 'administrator'
+             AND (SELECT COUNT(*) FROM users WHERE role = 'administrator' AND is_active = 1) <= 1
+           )`
+        )
+        .run(role, id, role)
+      return { changes: result.changes, user: result.changes ? this.findById(id) : null }
     },
 
     setActive(id, isActive) {
-      db.prepare('UPDATE users SET is_active = ? WHERE id = ?').run(isActive ? 1 : 0, id)
-      return this.findById(id)
+      const active = isActive ? 1 : 0
+      const result = db
+        .prepare(
+          `UPDATE users SET is_active = ?
+           WHERE id = ? AND NOT (
+             role = 'administrator' AND is_active = 1 AND ? = 0
+             AND (SELECT COUNT(*) FROM users WHERE role = 'administrator' AND is_active = 1) <= 1
+           )`
+        )
+        .run(active, id, active)
+      return { changes: result.changes, user: result.changes ? this.findById(id) : null }
     },
 
     updatePasswordHash(id, passwordHash) {

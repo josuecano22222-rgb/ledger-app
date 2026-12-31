@@ -20,14 +20,14 @@ npm install
 npm run dev
 ```
 
-On first launch, a default administrator account is created and printed to the terminal:
+On first launch the app asks you to create the owner account yourself: choose a password of at least 8 characters and enter it twice. No default password ships with the app, and the default password used by earlier versions is refused.
 
-| Field    | Value      |
-|----------|------------|
-| Username | `admin`    |
-| Password | `admin123` |
+| Field    | Value                       |
+|----------|-----------------------------|
+| Username | `admin` (fixed)             |
+| Password | chosen by you on first run  |
 
-Log in and change this password immediately under **Settings → Change Password**.
+Upgrading from an earlier version? Any account that still uses the old default password is forced to choose a new one at its next sign-in, before any data is shown.
 
 ### Build for production
 

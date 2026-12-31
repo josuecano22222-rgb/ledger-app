@@ -9,7 +9,10 @@ const api = {
     logout: invoke(IPC.AUTH_LOGOUT),
     currentUser: invoke(IPC.AUTH_CURRENT_USER),
     changePassword: invoke(IPC.AUTH_CHANGE_PASSWORD),
-    registerUser: invoke(IPC.AUTH_REGISTER_USER)
+    registerUser: invoke(IPC.AUTH_REGISTER_USER),
+    setupRequired: invoke(IPC.AUTH_SETUP_REQUIRED),
+    setupOwner: invoke(IPC.AUTH_SETUP_OWNER),
+    completePasswordChange: invoke(IPC.AUTH_COMPLETE_PASSWORD_CHANGE)
   },
   users: {
     list: invoke(IPC.USERS_LIST),
@@ -57,6 +60,9 @@ const api = {
     create: invoke(IPC.BACKUP_CREATE),
     list: invoke(IPC.BACKUP_LIST),
     restore: invoke(IPC.BACKUP_RESTORE)
+  },
+  dataQuality: {
+    report: invoke(IPC.DATA_QUALITY_REPORT)
   },
   recurring: {
     list: invoke(IPC.RECURRING_LIST),

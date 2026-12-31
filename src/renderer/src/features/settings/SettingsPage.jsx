@@ -5,7 +5,7 @@ import { useAuthStore } from '../auth/auth-store.js'
 import { useSettingsStore } from './settings-store.js'
 import { translateError } from '../../lib/translate-error.js'
 import { isCapacitorNative } from '../../lib/platform.js'
-import { loadSavedCredentials, saveCredentials } from '../../lib/saved-credentials.js'
+import { syncSavedPassword } from '../../lib/saved-credentials.js'
 import { ROLES, PERMISSIONS, roleHasPermission } from '@shared/permissions.js'
 import { CURRENCY_CODES } from '@shared/currencies.js'
 import { APP_VERSION } from '@shared/app-version.js'
@@ -28,6 +28,7 @@ export default function SettingsPage() {
   const [recForm, setRecForm] = useState({ name: '', amount: '', type: 'expense', frequency: 'monthly', nextDate: new Date().toISOString().slice(0, 10), notes: '' })
   const [error, setError] = useState(null)
   const [message, setMessage] = useState(null)
+  const [dataCheck, setDataCheck] = useState(null)
 
   const isAdmin = user?.role === ROLES.ADMINISTRATOR
   const canManageSettings = roleHasPermission(user?.role, PERMISSIONS.SETTINGS_MANAGE)
@@ -37,6 +38,10 @@ export default function SettingsPage() {
     if (isAdmin) {
       window.api.users.list({ token }).then((r) => r.ok && setUsers(r.users))
       window.api.backup.list({ token }).then((r) => r.ok && setBackups(r.backups))
+      window.api.dataQuality
+        ?.report({ token })
+        .then((r) => r.ok && setDataCheck(r.report))
+        .catch(() => {})
     }
     window.api.recurring.list({ token }).then((r) => r.ok && setRecurring(r.recurring))
   }, [token, isAdmin, loadSettings, i18n.language])
@@ -68,10 +73,7 @@ export default function SettingsPage() {
     else {
       // Keep remembered credentials in sync with the new password.
       try {
-        const saved = await loadSavedCredentials()
-        if (saved?.username === user?.username) {
-          await saveCredentials(saved.username, passwordForm.next)
-        }
+        await syncSavedPassword(user?.username, passwordForm.next)
       } catch {
         // Password was changed; saved credentials remain best-effort.
       }
@@ -107,8 +109,9 @@ export default function SettingsPage() {
     if (!res.ok) setError(translateError(t, res.error))
     else {
       setMessage(t('settings.restoreDone'))
-      if (isCapacitorNative() && res.result?.requiresRestart) {
-        window.location.reload()
+      if (res.requiresRestart || res.result?.requiresRestart) {
+        // Mobile reloads the web view; desktop relaunches the app itself.
+        if (isCapacitorNative()) window.location.reload()
       }
     }
   }
@@ -248,6 +251,51 @@ export default function SettingsPage() {
                 <UserPlus size={14} /> {t('settings.addUser')}
               </PrimaryButton>
             </div>
+          </Panel>
+
+          <Panel title={t('settings.dataCheck')} className="mb-6">
+            <p className="text-xs leading-relaxed text-ledger-slate mb-3">{t('settings.dataCheckIntro')}</p>
+            {dataCheck ? (
+              <div className="space-y-4 text-sm">
+                <div>
+                  <h3 className="text-xs uppercase tracking-wide2 text-ledger-slate mb-2">
+                    {t('settings.invalidDatesLabel', { count: dataCheck.invalidDates.length })}
+                  </h3>
+                  {dataCheck.invalidDates.length === 0 ? (
+                    <p className="text-ledger-slate">{t('settings.noInvalidDates')}</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {dataCheck.invalidDates.slice(0, 50).map((row) => (
+                        <li key={row.id} className="flex justify-between py-1 border-b border-surface-border/50">
+                          <span className="text-paper">#{row.id} · {row.name}</span>
+                          <span className="figure text-ledger-red">{row.txDate ?? '—'}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-xs uppercase tracking-wide2 text-ledger-slate mb-2">
+                    {t('settings.suspiciousAmountsLabel', { count: dataCheck.suspiciousAmounts.length })}
+                  </h3>
+                  {dataCheck.suspiciousAmounts.length === 0 ? (
+                    <p className="text-ledger-slate">{t('settings.noSuspiciousAmounts')}</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {dataCheck.suspiciousAmounts.slice(0, 50).map((row) => (
+                        <li key={row.id} className="flex justify-between py-1 border-b border-surface-border/50">
+                          <span className="text-paper">#{row.id} · {row.name}</span>
+                          <span className="figure text-ledger-red">{row.amount} · {t(`settings.amountReason_${row.reason}`)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <p className="text-[11px] leading-snug text-ledger-slate/80">{t('settings.dataCheckFooter')}</p>
+              </div>
+            ) : (
+              <p className="text-ledger-slate text-sm">{t('settings.dataCheckLoading')}</p>
+            )}
           </Panel>
 
           <Panel title={t('settings.backup')} className="mb-6">

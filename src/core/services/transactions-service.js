@@ -3,6 +3,7 @@ import { PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
 import { MAX_AMOUNT } from '../../shared/amount-limits.js'
 import { resolveChartDateRange } from '../../shared/chart-date-range.js'
 import { buildDailyTotals, isoDate, MAX_DAILY_TOTALS_DAYS, weekRangeForDate } from '../../shared/daily-totals.js'
+import { isValidIsoDate } from '../../shared/date-validation.js'
 
 export function createTransactionsService({ txRepo, auditRepo }) {
   function assertPermission(user, permission) {
@@ -206,7 +207,7 @@ function validateInput(input, { partial = false } = {}) {
   }
   if (!partial || input.txDate !== undefined || input.tx_date !== undefined) {
     const d = input.txDate ?? input.tx_date
-    if (!d || Number.isNaN(new Date(d).getTime())) {
+    if (!isValidIsoDate(d)) {
       throw new ValidationError('A valid date is required.')
     }
   }

@@ -162,10 +162,15 @@ Transactions are never physically deleted. `is_deleted = 1` hides them from all 
 
 ## First-run seeding
 
-If the `users` table is empty, `connection.js` inserts:
+If the `users` table is empty, `connection.js` inserts the owner account:
 
 - Username: `admin`
-- Password: `admin123` (bcrypt hashed)
+- Password: none. A random, unusable hash is stored and the `owner_setup_required` flag is set in `app_settings`
 - Role: `administrator`
+- `must_change_password = 1`
 
-Credentials are logged once to the console.
+The owner sets the real password on the first-run setup screen (`authService.setupOwner`). Accounts that still use the pre-2.13.0 default password are flagged `must_change_password = 1` at startup and at login, and no session is issued until a new password is chosen.
+
+## Pre-migration backups
+
+Before any pending migration runs, `connection.js` writes a consistent copy of the database to `backups/pre-migration-<timestamp>.db` (WAL contents included). If the backup cannot be written, the failure is logged and the migration still runs.

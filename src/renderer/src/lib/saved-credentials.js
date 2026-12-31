@@ -123,6 +123,19 @@ export async function loadSavedCredentials() {
   }
 }
 
+/**
+ * Keep the stored password in sync after a forced or manual password change.
+ * Only touches the saved entry when it belongs to the same username, so a
+ * change on another account never overwrites what this device remembers.
+ */
+export async function syncSavedPassword(username, newPassword) {
+  const saved = await loadSavedCredentials()
+  if (!saved) return null
+  if (saved.username.toLowerCase() !== String(username ?? '').toLowerCase()) return saved
+  await saveCredentials(saved.username, newPassword)
+  return { ...saved, password: String(newPassword ?? '') }
+}
+
 export function clearSavedCredentials() {
   try {
     localStorage.removeItem(STORAGE_KEY)

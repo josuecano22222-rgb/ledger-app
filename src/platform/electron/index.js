@@ -3,6 +3,11 @@ import { app, BrowserWindow } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import { wrapBetterSqlite3 } from '../../core/db/adapters/better-sqlite.js'
+import {
+  backupDatabaseFile,
+  replaceDatabaseFile,
+  validateDatabaseFile
+} from './sqlite-file-ops.js'
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -37,6 +42,9 @@ async function renderHtmlToPdf(html, { landscape = false } = {}) {
 }
 
 export function createElectronPlatform({ dialog } = {}) {
+  let openNative = null
+  let dbFilePath = null
+
   const fsApi = {
     existsSync: fs.existsSync.bind(fs),
     mkdirSync: fs.mkdirSync.bind(fs),
@@ -45,6 +53,7 @@ export function createElectronPlatform({ dialog } = {}) {
     copyFileSync: fs.copyFileSync.bind(fs),
     readdirSync: fs.readdirSync.bind(fs),
     statSync: fs.statSync.bind(fs),
+    unlinkSync: fs.unlinkSync.bind(fs),
     basename: path.basename.bind(path),
     join: path.join.bind(path),
     extname: path.extname.bind(path)
@@ -79,11 +88,46 @@ export function createElectronPlatform({ dialog } = {}) {
       const native = new Database(dbPath)
       native.pragma('journal_mode = WAL')
       native.pragma('foreign_keys = ON')
+      openNative = native
+      dbFilePath = dbPath
       return { native, adapter: wrapBetterSqlite3(native), dbPath }
     },
     async persistDatabase() {},
     async reloadDatabase() {
       return null
+    },
+    getNativeDatabase() {
+      return openNative
+    },
+    /** Consistent copy of the live database (includes committed WAL pages). */
+    backupDatabase(filename) {
+      const destination = path.join(app.getPath('userData'), 'backups', path.basename(filename))
+      const result = backupDatabaseFile(openNative, destination)
+      return { filename: path.basename(filename), size: result.size }
+    },
+    backupDatabaseSync(filename) {
+      return this.backupDatabase(filename)
+    },
+    validateDatabaseFile(filePath) {
+      return validateDatabaseFile(filePath)
+    },
+    replaceDatabaseFromFile(srcPath) {
+      if (!dbFilePath) dbFilePath = path.join(app.getPath('userData'), 'ledger.db')
+      return replaceDatabaseFile(srcPath, dbFilePath)
+    },
+    closeDatabase() {
+      if (openNative && openNative.open) openNative.close()
+      openNative = null
+    },
+    dbPath() {
+      return dbFilePath ?? path.join(app.getPath('userData'), 'ledger.db')
+    },
+    relaunch() {
+      // Give the IPC reply time to reach the renderer before restarting.
+      setTimeout(() => {
+        app.relaunch()
+        app.exit(0)
+      }, 400)
     }
   }
 }

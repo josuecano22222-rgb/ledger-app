@@ -43,13 +43,13 @@ export function createFilterPresetsRepository(db) {
 
     save({ userId, name, filters, id = null }) {
       if (id) {
-        db.prepare('UPDATE filter_presets SET name = ?, filters = ? WHERE id = ? AND user_id = ?').run(
-          name,
-          JSON.stringify(filters),
-          id,
-          userId
-        )
-        return db.prepare('SELECT * FROM filter_presets WHERE id = ?').get(id)
+        const result = db
+          .prepare('UPDATE filter_presets SET name = ?, filters = ? WHERE id = ? AND user_id = ?')
+          .run(name, JSON.stringify(filters), id, userId)
+        if (!result.changes) return null
+        return db
+          .prepare('SELECT * FROM filter_presets WHERE id = ? AND user_id = ?')
+          .get(id, userId)
       }
       const result = db
         .prepare('INSERT INTO filter_presets (user_id, name, filters) VALUES (?, ?, ?)')
@@ -58,7 +58,7 @@ export function createFilterPresetsRepository(db) {
     },
 
     delete(userId, id) {
-      db.prepare('DELETE FROM filter_presets WHERE id = ? AND user_id = ?').run(id, userId)
+      return db.prepare('DELETE FROM filter_presets WHERE id = ? AND user_id = ?').run(id, userId).changes > 0
     }
   }
 }

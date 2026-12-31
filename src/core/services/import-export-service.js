@@ -1,5 +1,7 @@
 import { PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
 import { MAX_AMOUNT } from '../../shared/amount-limits.js'
+import { parseAmount } from '../../shared/parse-amount.js'
+import { isValidIsoDate } from '../../shared/date-validation.js'
 import { suggestColumnMapping } from '../../shared/import-export-fields.js'
 import {
   combineDateParts,
@@ -27,6 +29,7 @@ export class ImportExportPermissionError extends Error {}
 const OPEN_FILE = 'openFile'
 
 const PREVIEW_LIMIT = 50
+const MAX_IMPORT_FILE_BYTES = 25 * 1024 * 1024
 const DEFAULT_EXPORT_FIELDS = ['id', 'name', 'amount', 'type', 'txDate', 'notes']
 
 const IMPORT_FILE_TYPES = [
@@ -69,6 +72,10 @@ export function createImportExportService({ txRepo, auditRepo, usersRepo, platfo
   function parseFile(filePath, { includeRows = false } = {}) {
     const ext = platform.fs.extname(filePath).slice(1).toLowerCase()
     const buffer = platform.fs.readFileSync(filePath)
+    const size = typeof buffer === 'string' ? buffer.length : buffer?.length ?? 0
+    if (size > MAX_IMPORT_FILE_BYTES) {
+      throw new ImportValidationError('Import file is too large (maximum 25 MB).')
+    }
 
     let columns = []
     let rows = []
@@ -137,7 +144,7 @@ export function createImportExportService({ txRepo, auditRepo, usersRepo, platfo
       let data = {}
 
       try {
-        data = resolveMappedRow(raw, mapping, options)
+        data = resolveMappedRow(raw, mapping, options, options.decimalSeparator)
       } catch (err) {
         errors.push(err.message)
       }
@@ -406,7 +413,7 @@ function parseCsv(text) {
   return { columns: lines[0], rows: lines.slice(1) }
 }
 
-function resolveMappedRow(raw, mapping, options = {}) {
+function resolveMappedRow(raw, mapping, options = {}, decimalSeparator) {
   const get = (key) => {
     const idx = mapping[key]
     if (idx === undefined || idx === null || idx === '') return undefined
@@ -429,7 +436,7 @@ function resolveMappedRow(raw, mapping, options = {}) {
   const day = get('day')
 
   if (signed !== undefined && signed !== '') {
-    const num = parseAmount(signed)
+    const num = parseAmount(signed, { decimalSeparator })
     if (num < 0) {
       type = type || 'expense'
       amount = Math.abs(num)
@@ -439,13 +446,13 @@ function resolveMappedRow(raw, mapping, options = {}) {
     }
   }
 
-  if (debit !== undefined && debit !== '' && parseAmount(debit) > 0) {
+  if (debit !== undefined && debit !== '' && parseAmount(debit, { decimalSeparator }) > 0) {
     type = type || 'expense'
-    amount = amount ?? parseAmount(debit)
+    amount = amount ?? parseAmount(debit, { decimalSeparator })
   }
-  if (credit !== undefined && credit !== '' && parseAmount(credit) > 0) {
+  if (credit !== undefined && credit !== '' && parseAmount(credit, { decimalSeparator }) > 0) {
     type = type || 'income'
-    amount = amount ?? parseAmount(credit)
+    amount = amount ?? parseAmount(credit, { decimalSeparator })
   }
 
   if (typeLabel !== undefined && typeLabel !== '' && !type) {
@@ -456,7 +463,7 @@ function resolveMappedRow(raw, mapping, options = {}) {
     txDate = combineDateParts(year, month, day)
   }
 
-  if (amount !== undefined && amount !== '') amount = parseAmount(amount)
+  if (amount !== undefined && amount !== '') amount = parseAmount(amount, { decimalSeparator })
   if (type !== undefined && type !== '') type = parseType(type)
   if (txDate !== undefined && txDate !== '') {
     txDate = parseImportDate(txDate, {
@@ -474,7 +481,9 @@ function resolveMappedRow(raw, mapping, options = {}) {
 function validateTransactionData(data) {
   const errors = []
   if (!data.name?.trim()) errors.push('Name is required.')
-  if (typeof data.amount !== 'number' || Number.isNaN(data.amount) || data.amount < 0) {
+  if (typeof data.amount !== 'number' || Number.isNaN(data.amount)) {
+    errors.push('Invalid amount format.')
+  } else if (data.amount < 0) {
     errors.push('Amount cannot be negative.')
   } else if (data.amount > MAX_AMOUNT) {
     errors.push('Amount exceeds the maximum allowed value.')
@@ -482,15 +491,10 @@ function validateTransactionData(data) {
   if (!['income', 'expense'].includes(data.type)) {
     errors.push("Type must be 'income' or 'expense'.")
   }
-  if (!data.txDate || Number.isNaN(new Date(data.txDate).getTime())) {
+  if (!isValidIsoDate(data.txDate)) {
     errors.push('A valid date is required.')
   }
   return errors
-}
-
-function parseAmount(value) {
-  const cleaned = String(value).replace(/[,\s$€£¥]/g, '').replace(/[()]/g, '')
-  return parseFloat(cleaned)
 }
 
 function parseType(value) {
