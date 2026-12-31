@@ -1,4 +1,5 @@
-import { ROLES, PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
+import { ALL_ROLES, ROLES, PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
+import { buildDataQualityReport } from '../../shared/data-quality.js'
 import { ValidationError, PermissionError, NotFoundError } from '../services/transactions-service.js'
 import { PermissionError as ReportsPermissionError } from '../services/reports-service.js'
 import {
@@ -10,6 +11,13 @@ import {
   ImportValidationError,
   ImportExportPermissionError
 } from '../services/import-export-service.js'
+
+/** Never expose password hashes to the renderer. */
+function sanitizeUser(user) {
+  if (!user) return user
+  const { password_hash: _passwordHash, ...safe } = user
+  return safe
+}
 
 function mapTxError(err) {
   if (err instanceof ValidationError) return err.message
@@ -88,8 +96,21 @@ export function createLedgerApi(deps) {
       changePassword: safe(async ({ token, currentPassword, newPassword } = {}) => {
         const user = authService.getUserForToken(token)
         if (!user) return { ok: false, error: 'Not authenticated.' }
-        return authService.changePassword(user.id, currentPassword, newPassword)
+        return authService.changePassword(user.id, currentPassword, newPassword, token)
       }),
+      setupRequired: safe(async () => ({ ok: true, setupRequired: authService.setupRequired() })),
+      setupOwner: safe(async ({ password, confirmPassword } = {}) =>
+        authService.setupOwner({ password, confirmPassword })
+      ),
+      completePasswordChange: safe(
+        async ({ username, currentPassword, newPassword, confirmPassword } = {}) =>
+          authService.completePasswordChange({
+            username,
+            currentPassword,
+            newPassword,
+            confirmPassword
+          })
+      ),
       registerUser: safe(async ({ token, fullName, username, password, role } = {}) => {
         const actingUser = authService.getUserForToken(token)
         if (!actingUser) return { ok: false, error: 'Not authenticated.' }
@@ -109,31 +130,38 @@ export function createLedgerApi(deps) {
         if (!actingUser || actingUser.role !== ROLES.ADMINISTRATOR) {
           return { ok: false, error: 'Not authorized.' }
         }
+        if (!ALL_ROLES.includes(role)) return { ok: false, error: 'Invalid role.' }
         const before = usersRepo.findById(userId)
-        const updated = usersRepo.updateRole(userId, role)
+        if (!before) return { ok: false, error: 'User not found.' }
+        const { changes, user: updated } = usersRepo.updateRole(userId, role)
+        if (!changes) return { ok: false, error: 'At least one active administrator must remain.' }
         auditRepo.record({
           userId: actingUser.id,
           action: 'user_role_changed',
           entityType: 'user',
           entityId: userId,
-          oldValue: { role: before?.role },
+          oldValue: { role: before.role },
           newValue: { role }
         })
-        return { ok: true, user: updated }
+        return { ok: true, user: sanitizeUser(updated) }
       }),
       setActive: safe(async ({ token, userId, isActive } = {}) => {
         const actingUser = authService.getUserForToken(token)
         if (!actingUser || actingUser.role !== ROLES.ADMINISTRATOR) {
           return { ok: false, error: 'Not authorized.' }
         }
-        const updated = usersRepo.setActive(userId, isActive)
+        const before = usersRepo.findById(userId)
+        if (!before) return { ok: false, error: 'User not found.' }
+        const active = Boolean(isActive)
+        const { changes, user: updated } = usersRepo.setActive(userId, active)
+        if (!changes) return { ok: false, error: 'At least one active administrator must remain.' }
         auditRepo.record({
           userId: actingUser.id,
-          action: isActive ? 'user_activated' : 'user_deactivated',
+          action: active ? 'user_activated' : 'user_deactivated',
           entityType: 'user',
           entityId: userId
         })
-        return { ok: true, user: updated }
+        return { ok: true, user: sanitizeUser(updated) }
       })
     },
     transactions: {
@@ -191,6 +219,9 @@ export function createLedgerApi(deps) {
       summary: withUser((user) => ({ summary: txService.dashboardSummary(user) })),
       charts: withUser((user, payload) => ({ charts: txService.dashboardCharts(user, payload) }))
     },
+    dailyTotals: {
+      get: withUser((user, payload) => ({ dailyTotals: txService.dailyTotals(user, payload) }))
+    },
     audit: {
       list: safe(async ({ token, limit, entityType } = {}) => {
         const user = authService.getUserForToken(token)
@@ -217,10 +248,13 @@ export function createLedgerApi(deps) {
       list: withUser(async (user) => ({ backups: await backupService.list(user) })),
       restore: withUser(async (user, { filename }) => {
         const result = await backupService.restore(user, filename)
-        if (result.requiresRestart && platform.name === 'capacitor') {
-          await resetDatabase()
-        }
-        return { result }
+        return { result, requiresRestart: !!result.requiresRestart }
+      })
+    },
+    dataQuality: {
+      report: withUser((user) => {
+        if (user.role !== ROLES.ADMINISTRATOR) throw new PermissionError('Not authorized.')
+        return { report: buildDataQualityReport(deps.db) }
       })
     },
     recurring: {
@@ -235,11 +269,13 @@ export function createLedgerApi(deps) {
     },
     presets: {
       list: withUser((user) => ({ presets: presetsRepo.listByUser(user.id) })),
-      save: withUser((user, { name, filters, id }) => ({
-        preset: presetsRepo.save({ userId: user.id, name, filters, id })
-      })),
+      save: withUser((user, { name, filters, id }) => {
+        const preset = presetsRepo.save({ userId: user.id, name, filters, id })
+        if (!preset) throw new NotFoundError('Preset not found.')
+        return { preset }
+      }),
       delete: withUser((user, { id }) => {
-        presetsRepo.delete(user.id, id)
+        if (!presetsRepo.delete(user.id, id)) throw new NotFoundError('Preset not found.')
         return { deleted: true }
       })
     }

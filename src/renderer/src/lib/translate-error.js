@@ -17,6 +17,8 @@ const ERROR_KEY_MAP = {
   'Amount exceeds the maximum allowed value.': 'errors.amountTooLarge',
   "Type must be 'income' or 'expense'.": 'errors.typeInvalid',
   'A valid date is required.': 'errors.dateInvalid',
+  'Start date must be on or before end date.': 'dailyTotals.invalidRange',
+  'Date range cannot exceed 366 days.': 'dailyTotals.rangeTooLarge',
   'Transaction not found.': 'errors.notFound',
   'Unsupported file format. Use CSV, XLSX, XLS, or JSON.': 'errors.unsupportedFormat',
   'JSON file must contain a non-empty array of transactions.': 'errors.jsonEmpty',

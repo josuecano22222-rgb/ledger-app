@@ -1,4 +1,4 @@
-import { getDb, resetDb } from './db/connection.js'
+import { closeDb, getDb, resetDb } from './db/connection.js'
 import { createUsersRepository } from './db/repositories/users-repository.js'
 import { createAuditRepository } from './db/repositories/audit-repository.js'
 import { createTransactionsRepository } from './db/repositories/transactions-repository.js'
@@ -31,7 +31,12 @@ export function wireLedger(platform) {
   const authService = createAuthService({ usersRepo, auditRepo, db })
   const txService = createTransactionsService({ txRepo, auditRepo })
   const reportsService = createReportsService({ txRepo })
-  const backupService = createBackupService({ auditRepo, platform })
+  const backupService = createBackupService({
+    auditRepo,
+    platform,
+    resetDatabase: () => resetDb(platform),
+    closeDatabase: () => closeDb()
+  })
   const settingsService = createSettingsService({ settingsRepo, auditRepo })
   const recurringService = createRecurringService({ recurringRepo, txRepo, auditRepo })
   const notificationsService = createNotificationsService({ txRepo })

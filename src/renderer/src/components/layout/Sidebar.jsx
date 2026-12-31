@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, Receipt, FileBarChart, Settings, Shield, LogOut,
+  LayoutDashboard, Receipt, CalendarDays, FileBarChart, Settings, Shield, LogOut,
   PanelLeftClose, PanelLeftOpen, Users
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ export default function Sidebar({ collapsed = false, onToggle, onNavigate }) {
   const navItems = [
     { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
     { to: '/transactions', label: t('nav.transactions'), icon: Receipt },
+    { to: '/daily-totals', label: t('nav.dailyTotals'), icon: CalendarDays },
     { to: '/person-totals', label: t('nav.personTotals'), icon: Users },
     { to: '/reports', label: t('nav.reports'), icon: FileBarChart, perm: PERMISSIONS.REPORTS_VIEW },
     { to: '/audit', label: t('nav.audit'), icon: Shield, perm: PERMISSIONS.AUDIT_VIEW },

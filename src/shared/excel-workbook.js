@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs'
-import * as XLSX from 'xlsx'
+import * as XLSX from '@e965/xlsx'
 import { getFieldLabel, getFieldLabels, resolveLocale } from './export-i18n.js'
 import { toIsoDate } from './parse-import-date.js'
 import {

@@ -115,6 +115,16 @@ Formats: `csv`, `json`, `xml`. Field definitions in `src/shared/import-export-fi
 
 ---
 
+## `api.dailyTotals`
+
+| Method | Channel | Payload |
+|--------|---------|---------|
+| `get` | `daily-totals:get` | `{ token, from?, to? }` → `{ dailyTotals: { from, to, rows, summary } }` |
+
+Each row in `rows` is `{ date, dayOfWeek, income, expense, balance, count }`, covering every calendar day in `[from, to]` (zero-filled). When `from`/`to` are omitted, the Saturday–Friday week containing today is returned. Ranges are capped at 366 days.
+
+---
+
 ## `api.audit`
 
 | Method | Channel | Payload |

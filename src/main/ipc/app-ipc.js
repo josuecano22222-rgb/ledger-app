@@ -17,6 +17,7 @@ export function registerTransactionsIpc(api) {
   safeHandle(IPC.TX_PERSON_TOTALS, api.transactions.personTotals)
   safeHandle(IPC.DASHBOARD_SUMMARY, api.dashboard.summary)
   safeHandle(IPC.DASHBOARD_CHARTS, api.dashboard.charts)
+  safeHandle(IPC.DAILY_TOTALS_GET, api.dailyTotals.get)
 }
 
 export function registerImportExportIpc(api) {
@@ -46,6 +47,7 @@ export function registerSettingsIpc(api) {
   safeHandle(IPC.BACKUP_CREATE, api.backup.create)
   safeHandle(IPC.BACKUP_LIST, api.backup.list)
   safeHandle(IPC.BACKUP_RESTORE, api.backup.restore)
+  safeHandle(IPC.DATA_QUALITY_REPORT, api.dataQuality.report)
   safeHandle(IPC.RECURRING_LIST, api.recurring.list)
   safeHandle(IPC.RECURRING_CREATE, api.recurring.create)
   safeHandle(IPC.RECURRING_UPDATE, api.recurring.update)

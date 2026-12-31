@@ -9,9 +9,34 @@ This guide explains how to use Ledger from an end-user perspective.
 ### First login
 
 1. Launch the application.
-2. On the **Login** screen, enter your username and password.
-3. If this is a fresh install, use the default credentials printed in the terminal when the app first ran (`admin` / `admin123`).
-4. Go to **Settings → Change Password** and set a strong password (minimum 8 characters).
+2. On a fresh install the app opens the **owner setup** screen: choose a password (at least 8 characters, entered twice) for the built-in owner account. The username stays `admin` because the automatic monthly processing uses it. No default password exists, and the old default is refused.
+3. If you upgraded from version 2.12.0 or earlier and still use the old default password, the app asks you to choose a new password at your next sign-in. You cannot reach any data until you do.
+4. Later password changes are under **Settings → Change Password** (minimum 8 characters). Changing your password signs out your other sessions and updates the password saved by **Remember / remind me**.
+
+### Remembering login credentials
+
+On the **Login** screen, press **Remember / remind me (save login)** if you want the app to keep your username and password permanently on this device instead of storing them elsewhere:
+
+- Credentials are encrypted locally (AES-GCM with a key kept in the app's private device storage) and never leave the device.
+- They are filled in automatically the next time the login screen appears; use the eye icon to reveal the password as a reminder.
+- Press **Forget saved login** to remove the saved credentials at any time.
+- If you change your password in **Settings → Change Password**, or when the app forces a change of a default password, the remembered password is updated automatically.
+- **Warning:** anyone who can use this device can sign in to the app and reveal the saved password with the eye icon. On a shared computer, leave this option off and use **Forget saved login** when you are done.
+
+### Backups
+
+- **Settings → Backup → Create backup** now writes a consistent snapshot, including data still waiting in the SQLite write-ahead log.
+- **Restore** validates the chosen file, keeps a safety copy of your current data (`pre-restore-*.db`), replaces the database, and restarts the app (desktop) or reloads it (mobile).
+- **Important:** backups created by versions earlier than 2.13.0 on desktop may be incomplete (they could miss the most recent transactions). Do not rely on them: create a new backup after upgrading.
+- Before any schema migration the app stores a `pre-migration-*.db` copy in the same backups folder.
+
+### Checking old imports
+
+Imports made by versions before 2.13.0 parsed amounts leniently, so a few rows might hold a wrong value:
+
+1. Open **Settings → Data check** — it lists transactions with dates that are not real `YYYY-MM-DD` days and amounts that look misparsed (fractions of a cent such as `1.234` from `1,234`, zero amounts, or impossibly large values). Nothing is changed automatically; you decide what to fix.
+2. Compare those rows with the file you originally imported; typical symptoms are a value 1000× too large or a decimal comma read as a thousands separator.
+3. Fix a row by editing it in **Transactions**, or delete it and import the corrected file again.
 
 ### Navigation
 
@@ -21,6 +46,8 @@ The sidebar provides access to:
 |------|---------|
 | **Dashboard** | Overview of finances, charts, and insights |
 | **Transactions** | Full transaction ledger with search and statements |
+| **Daily Totals** | Daily income and expenditure by weekday and date |
+| **Person Totals** | Income, expenses, and net balance grouped by person |
 | **Reports** | Period reports with charts and export |
 | **Audit** | Activity log (Manager and Administrator roles) |
 | **Settings** | Company settings, users, backups, recurring items |
@@ -98,6 +125,18 @@ Available from the toolbar on the Transactions page (permission-dependent):
 1. Click **Export** — current filters apply to the export set.
 2. Choose format (CSV, JSON, XML) and fields.
 3. Preview, then save the file.
+
+---
+
+## Daily Totals
+
+The **Daily Totals** tab shows one row per day with the **day of the week** (Saturday → Friday), the **date**, **total income**, and **total expenditure** for that day, plus the day's net balance. Days without transactions are shown with zero totals.
+
+- **Week mode** (default): displays the current Saturday–Friday week. Use the arrow buttons for previous/next week, **This week** to return, or **Go to date** to jump to the week containing a specific date.
+- **Date range mode**: choose a preset or custom from/to range to list every day in that period with the same daily totals.
+- Period summary cards show total income, total expenditure, net balance, and transaction count for the displayed days.
+- Dates follow your **Gregorian/Hijri** calendar preference and the weekday names follow your language.
+- **Export** (Manager+) — downloads an Excel workbook of the displayed rows (weekday, date, income, expenditure, net balance, count) with localized headers; on Android you can choose the save location on the device.
 
 ---
 

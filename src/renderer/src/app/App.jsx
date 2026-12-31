@@ -7,6 +7,7 @@ import LoginPage from '../features/auth/LoginPage.jsx'
 import AppLayout from '../components/layout/AppLayout.jsx'
 import DashboardPage from '../features/dashboard/DashboardPage.jsx'
 import TransactionsPage from '../features/transactions/TransactionsPage.jsx'
+import DailyTotalsPage from '../features/daily-totals/DailyTotalsPage.jsx'
 import ReportsPage from '../features/reports/ReportsPage.jsx'
 import PersonTotalsPage from '../features/person-totals/PersonTotalsPage.jsx'
 import SettingsPage from '../features/settings/SettingsPage.jsx'
@@ -44,6 +45,11 @@ function AuthenticatedApp() {
       <CachedRoute path="/transactions">
         <AppLayout>
           <TransactionsPage />
+        </AppLayout>
+      </CachedRoute>
+      <CachedRoute path="/daily-totals">
+        <AppLayout>
+          <DailyTotalsPage />
         </AppLayout>
       </CachedRoute>
       <CachedRoute path="/person-totals">

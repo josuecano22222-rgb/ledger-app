@@ -4,6 +4,9 @@ export const IPC = {
   AUTH_CURRENT_USER: 'auth:current-user',
   AUTH_CHANGE_PASSWORD: 'auth:change-password',
   AUTH_REGISTER_USER: 'auth:register-user',
+  AUTH_SETUP_REQUIRED: 'auth:setup-required',
+  AUTH_SETUP_OWNER: 'auth:setup-owner',
+  AUTH_COMPLETE_PASSWORD_CHANGE: 'auth:complete-password-change',
 
   USERS_LIST: 'users:list',
   USERS_UPDATE_ROLE: 'users:update-role',
@@ -27,6 +30,7 @@ export const IPC = {
 
   DASHBOARD_SUMMARY: 'dashboard:summary',
   DASHBOARD_CHARTS: 'dashboard:charts',
+  DAILY_TOTALS_GET: 'daily-totals:get',
 
   AUDIT_LIST: 'audit:list',
 
@@ -41,6 +45,8 @@ export const IPC = {
   BACKUP_CREATE: 'backup:create',
   BACKUP_LIST: 'backup:list',
   BACKUP_RESTORE: 'backup:restore',
+
+  DATA_QUALITY_REPORT: 'data-quality:report',
 
   RECURRING_LIST: 'recurring:list',
   RECURRING_CREATE: 'recurring:create',

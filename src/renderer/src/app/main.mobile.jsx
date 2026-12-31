@@ -10,6 +10,7 @@ function showBootError(err) {
         <div style="max-width:420px;text-align:center;">
           <div style="font-size:18px;font-weight:600;margin-bottom:8px;">Ledger could not start</div>
           <div style="font-size:14px;color:#9AA3B2;line-height:1.5;">${message}</div>
+          <div style="font-size:12px;color:#6C7484;line-height:1.5;margin-top:12px;">Your database file was left untouched. If it is damaged, restore a backup copy of ledger.db into the app data folder, then reopen the app.</div>
         </div>
       </div>`
   }

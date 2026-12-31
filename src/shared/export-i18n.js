@@ -27,7 +27,8 @@ export const FIELD_LABELS = {
     txCount: 'Transactions',
     income: 'Income',
     expense: 'Expense',
-    netBalance: 'Net Balance'
+    netBalance: 'Net Balance',
+    dayOfWeek: 'Day of Week'
   },
   ar: {
     name: 'الاسم / الشخص',
@@ -52,7 +53,8 @@ export const FIELD_LABELS = {
     txCount: 'المعاملات',
     income: 'الدخل',
     expense: 'المصروفات',
-    netBalance: 'صافي الرصيد'
+    netBalance: 'صافي الرصيد',
+    dayOfWeek: 'يوم الأسبوع'
   },
   fr: {
     name: 'Nom / Personne',
@@ -77,7 +79,8 @@ export const FIELD_LABELS = {
     txCount: 'Transactions',
     income: 'Revenus',
     expense: 'Dépenses',
-    netBalance: 'Solde net'
+    netBalance: 'Solde net',
+    dayOfWeek: 'Jour de la semaine'
   }
 }
 

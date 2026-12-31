@@ -20,14 +20,14 @@ npm install
 npm run dev
 ```
 
-On first launch, a default administrator account is created and printed to the terminal:
+On first launch the app asks you to create the owner account yourself: choose a password of at least 8 characters and enter it twice. No default password ships with the app, and the default password used by earlier versions is refused.
 
-| Field    | Value      |
-|----------|------------|
-| Username | `admin`    |
-| Password | `admin123` |
+| Field    | Value                       |
+|----------|-----------------------------|
+| Username | `admin` (fixed)             |
+| Password | chosen by you on first run  |
 
-Log in and change this password immediately under **Settings → Change Password**.
+Upgrading from an earlier version? Any account that still uses the old default password is forced to choose a new one at its next sign-in, before any data is shown.
 
 ### Build for production
 
@@ -76,12 +76,14 @@ npm run seed:test-data -- --force
 | Area | Capabilities |
 |------|----------------|
 | **Transactions** | Create, edit, soft-delete; color labels; smart search; advanced filters; saved filter presets |
+| **Daily Totals** | Daily income and expenditure by weekday (Saturday – Friday) and date, with week navigation, date-range view, and Excel export |
 | **Statements** | Date-range reports with Hijri/Gregorian calendar; filter by person (transaction name) |
 | **Dashboard** | Income/expense summary, trends, insights, recent activity |
 | **Reports** | Daily, weekly, monthly, quarterly, yearly, and custom reports with charts and export |
 | **Import / Export** | Excel (.xlsx) primary — organized workbooks from filters; CSV/JSON import still supported |
 | **PDF** | Filtered transaction/report PDFs with fixed multi-column layout (Windows-safe) |
 | **Users & roles** | Administrator, Manager, Accountant, Viewer with permission matrix |
+| **Remembered login** | Optional "Remember / remind me" button on the login screen to save username and password privately on the device |
 | **Audit log** | Full trail of user and system actions |
 | **Settings** | Company info, 40 currencies, theme, backups, recurring transactions |
 | **i18n** | English, Arabic (RTL), French |

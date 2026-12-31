@@ -1,4 +1,6 @@
 import { PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
+import { isValidIsoDate } from '../../shared/date-validation.js'
+import { ValidationError } from './transactions-service.js'
 import { advanceRecurringDate } from '../db/repositories/transactions-repository.js'
 
 export function createSettingsService({ settingsRepo, auditRepo }) {
@@ -46,10 +48,21 @@ export function createRecurringService({ recurringRepo, txRepo, auditRepo }) {
     return recurringRepo.list()
   }
 
+  function assertRecurringInput(input) {
+    if (!isValidIsoDate(input?.nextDate)) {
+      throw new ValidationError('A valid start date (YYYY-MM-DD) is required.')
+    }
+    const amount = Number(input?.amount)
+    if (!Number.isFinite(amount) || amount < 0) {
+      throw new ValidationError('A valid amount is required.')
+    }
+  }
+
   function create(user, input) {
     if (!roleHasPermission(user.role, PERMISSIONS.TRANSACTIONS_CREATE)) {
       throw new PermissionError('Not authorized.')
     }
+    assertRecurringInput(input)
     const item = recurringRepo.insert({ ...input, createdBy: user.id })
     auditRepo.record({
       userId: user.id,
@@ -65,6 +78,7 @@ export function createRecurringService({ recurringRepo, txRepo, auditRepo }) {
     if (!roleHasPermission(user.role, PERMISSIONS.TRANSACTIONS_EDIT)) {
       throw new PermissionError('Not authorized.')
     }
+    if (input?.nextDate !== undefined) assertRecurringInput({ ...input, amount: input.amount ?? 0 })
     const before = recurringRepo.findById(id)
     const after = recurringRepo.update(id, input)
     auditRepo.record({

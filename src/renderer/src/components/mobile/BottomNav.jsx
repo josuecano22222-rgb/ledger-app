@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Receipt, FileBarChart, Settings } from 'lucide-react'
+import { LayoutDashboard, Receipt, CalendarDays, FileBarChart, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 
 const TABS = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
   { to: '/transactions', labelKey: 'nav.transactions', icon: Receipt },
+  { to: '/daily-totals', labelKey: 'mobile.dailyTotals', icon: CalendarDays },
   { to: '/reports', labelKey: 'nav.reports', icon: FileBarChart },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings }
 ]

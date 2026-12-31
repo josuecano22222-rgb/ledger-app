@@ -26,6 +26,13 @@ const DEFAULT_STATE = {
     type: 'monthly',
     from: '',
     to: ''
+  },
+  dailyTotals: {
+    mode: 'week',
+    selectedDate: '',
+    datePreset: 'this_week',
+    dateFrom: '',
+    dateTo: ''
   }
 }
 
@@ -114,6 +121,15 @@ export function getPersistedReportsState(userId) {
 
 export function persistReportsState(userId, patch) {
   saveScreenState(userId, { reports: patch })
+}
+
+export function getPersistedDailyTotalsState(userId) {
+  const state = loadScreenState(userId)
+  return { ...DEFAULT_STATE.dailyTotals, ...(state.dailyTotals ?? {}) }
+}
+
+export function persistDailyTotalsState(userId, patch) {
+  saveScreenState(userId, { dailyTotals: patch })
 }
 
 /** Called when the app backgrounds so in-memory navigation state is flushed. */
