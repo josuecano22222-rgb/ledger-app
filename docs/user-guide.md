@@ -21,6 +21,8 @@ The sidebar provides access to:
 |------|---------|
 | **Dashboard** | Overview of finances, charts, and insights |
 | **Transactions** | Full transaction ledger with search and statements |
+| **Daily Totals** | Daily income and expenditure by weekday and date |
+| **Person Totals** | Income, expenses, and net balance grouped by person |
 | **Reports** | Period reports with charts and export |
 | **Audit** | Activity log (Manager and Administrator roles) |
 | **Settings** | Company settings, users, backups, recurring items |
@@ -98,6 +100,17 @@ Available from the toolbar on the Transactions page (permission-dependent):
 1. Click **Export** — current filters apply to the export set.
 2. Choose format (CSV, JSON, XML) and fields.
 3. Preview, then save the file.
+
+---
+
+## Daily Totals
+
+The **Daily Totals** tab shows one row per day with the **day of the week** (Saturday → Friday), the **date**, **total income**, and **total expenditure** for that day, plus the day's net balance. Days without transactions are shown with zero totals.
+
+- **Week mode** (default): displays the current Saturday–Friday week. Use the arrow buttons for previous/next week, **This week** to return, or **Go to date** to jump to the week containing a specific date.
+- **Date range mode**: choose a preset or custom from/to range to list every day in that period with the same daily totals.
+- Period summary cards show total income, total expenditure, net balance, and transaction count for the displayed days.
+- Dates follow your **Gregorian/Hijri** calendar preference and the weekday names follow your language.
 
 ---
 

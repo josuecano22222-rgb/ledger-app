@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 
-const MAIN_PATHS = new Set(['/', '/transactions', '/person-totals', '/reports', '/settings', '/audit'])
+const MAIN_PATHS = new Set(['/', '/transactions', '/daily-totals', '/person-totals', '/reports', '/settings', '/audit'])
 
 /**
  * Keeps route content mounted after first visit so large lists and filters

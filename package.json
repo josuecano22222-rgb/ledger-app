@@ -1,6 +1,6 @@
 {
   "name": "ledger-app",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "Advanced Financial & Transaction Management System",
   "main": "./out/main/index.js",
   "author": "Ledger",

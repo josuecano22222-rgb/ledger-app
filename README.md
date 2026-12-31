@@ -76,6 +76,7 @@ npm run seed:test-data -- --force
 | Area | Capabilities |
 |------|----------------|
 | **Transactions** | Create, edit, soft-delete; color labels; smart search; advanced filters; saved filter presets |
+| **Daily Totals** | Daily income and expenditure by weekday (Saturday – Friday) and date, with week navigation and date-range view |
 | **Statements** | Date-range reports with Hijri/Gregorian calendar; filter by person (transaction name) |
 | **Dashboard** | Income/expense summary, trends, insights, recent activity |
 | **Reports** | Daily, weekly, monthly, quarterly, yearly, and custom reports with charts and export |

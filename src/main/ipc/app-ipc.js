@@ -17,6 +17,7 @@ export function registerTransactionsIpc(api) {
   safeHandle(IPC.TX_PERSON_TOTALS, api.transactions.personTotals)
   safeHandle(IPC.DASHBOARD_SUMMARY, api.dashboard.summary)
   safeHandle(IPC.DASHBOARD_CHARTS, api.dashboard.charts)
+  safeHandle(IPC.DAILY_TOTALS_GET, api.dailyTotals.get)
 }
 
 export function registerImportExportIpc(api) {

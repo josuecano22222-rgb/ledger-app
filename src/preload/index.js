@@ -37,6 +37,9 @@ const api = {
     summary: invoke(IPC.DASHBOARD_SUMMARY),
     charts: invoke(IPC.DASHBOARD_CHARTS)
   },
+  dailyTotals: {
+    get: invoke(IPC.DAILY_TOTALS_GET)
+  },
   audit: {
     list: invoke(IPC.AUDIT_LIST)
   },

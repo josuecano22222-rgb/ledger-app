@@ -191,6 +191,9 @@ export function createLedgerApi(deps) {
       summary: withUser((user) => ({ summary: txService.dashboardSummary(user) })),
       charts: withUser((user, payload) => ({ charts: txService.dashboardCharts(user, payload) }))
     },
+    dailyTotals: {
+      get: withUser((user, payload) => ({ dailyTotals: txService.dailyTotals(user, payload) }))
+    },
     audit: {
       list: safe(async ({ token, limit, entityType } = {}) => {
         const user = authService.getUserForToken(token)

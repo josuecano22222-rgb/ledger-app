@@ -1,6 +1,8 @@
+import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { PERMISSIONS, roleHasPermission } from '../../shared/permissions.js'
 import { MAX_AMOUNT } from '../../shared/amount-limits.js'
 import { resolveChartDateRange } from '../../shared/chart-date-range.js'
+import { buildDailyTotals, isoDate, MAX_DAILY_TOTALS_DAYS, weekRangeForDate } from '../../shared/daily-totals.js'
 
 export function createTransactionsService({ txRepo, auditRepo }) {
   function assertPermission(user, permission) {
@@ -157,7 +159,30 @@ export function createTransactionsService({ txRepo, auditRepo }) {
     return { rows, summary, range }
   }
 
-  return { list, search, get, create, update, remove, bulkRemove, dashboardSummary, dashboardCharts, personTotals }
+  function dailyTotals(user, { from, to } = {}) {
+    assertPermission(user, PERMISSIONS.TRANSACTIONS_VIEW)
+    const range = from && to
+      ? { from, to }
+      : from
+        ? weekRangeForDate(from)
+        : to
+          ? weekRangeForDate(to)
+          : weekRangeForDate(isoDate())
+
+    const span = differenceInCalendarDays(parseISO(range.to), parseISO(range.from))
+    if (span < 0) throw new ValidationError('Start date must be on or before end date.')
+    if (span + 1 > MAX_DAILY_TOTALS_DAYS) {
+      throw new ValidationError('Date range cannot exceed 366 days.')
+    }
+
+    const dailyRows = txRepo.dailyTrend(range)
+    return buildDailyTotals({ from: range.from, to: range.to, dailyRows })
+  }
+
+  return {
+    list, search, get, create, update, remove, bulkRemove,
+    dashboardSummary, dashboardCharts, personTotals, dailyTotals
+  }
 }
 
 function validateInput(input, { partial = false } = {}) {

@@ -6,6 +6,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "transactions": "Transactions",
+    "dailyTotals": "Daily Totals",
     "personTotals": "Person Totals",
     "reports": "Reports",
     "audit": "Audit Log",
@@ -16,6 +17,7 @@
   },
   "mobile": {
     "mainNav": "Main navigation",
+    "dailyTotals": "Daily",
     "openMenu": "Open menu",
     "showMore": "Show more",
     "loadMore": "Load more",
@@ -249,6 +251,33 @@
       "yearly": "Yearly Report",
       "custom": "Custom Report"
     }
+  },
+  "dailyTotals": {
+    "title": "Daily Totals",
+    "subtitle": "Daily income and expenditure by day of the week (Saturday – Friday)",
+    "loading": "Loading daily totals…",
+    "empty": "No days in the selected period.",
+    "modeWeek": "Week (Sat – Fri)",
+    "modeRange": "Date range",
+    "goToDate": "Go to date",
+    "go": "Go",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "today": "Today",
+    "colDay": "Day of week",
+    "colDate": "Date",
+    "colIncome": "Total Income",
+    "colExpense": "Total Expenditure",
+    "colNet": "Net",
+    "periodIncome": "Total Income",
+    "periodExpense": "Total Expenditure",
+    "periodNet": "Net Balance",
+    "periodCount": "Transactions",
+    "daysCount": "{{count}} days",
+    "dateFilterTitle": "Daily totals period",
+    "invalidRange": "Start date must be on or before end date.",
+    "rangeTooLarge": "Date range cannot exceed 366 days."
   },
   "personTotals": {
     "title": "Person Totals",

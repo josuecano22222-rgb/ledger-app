@@ -109,6 +109,13 @@ export function formatDate(dateStr, locale = getActiveLocale(), calendar = getSt
   return d.toLocaleDateString(dateLocale, opts)
 }
 
+/** Localized weekday name (Saturday, Sunday, …) for an ISO YYYY-MM-DD date. */
+export function formatWeekday(dateStr, locale = getActiveLocale()) {
+  if (!dateStr) return '—'
+  const { dateLocale } = getLocaleMeta(locale)
+  return new Date(`${dateStr}T12:00:00`).toLocaleDateString(dateLocale, { weekday: 'long' })
+}
+
 export function signedAmount(type, amount, locale = getActiveLocale()) {
   const sign = type === 'income' ? '+' : '−'
   const num = Math.min(Math.abs(Number(amount) || 0), MAX_AMOUNT)

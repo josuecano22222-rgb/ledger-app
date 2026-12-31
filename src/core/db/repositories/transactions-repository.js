@@ -436,7 +436,8 @@ export function createTransactionsRepository(db) {
         .prepare(
           `SELECT tx_date as date,
              COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
-             COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
+             COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense,
+             COUNT(*) as count
            FROM transactions
            WHERE is_deleted = 0${clause}
            GROUP BY tx_date ORDER BY tx_date ASC`

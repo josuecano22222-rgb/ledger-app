@@ -27,6 +27,7 @@ export const IPC = {
 
   DASHBOARD_SUMMARY: 'dashboard:summary',
   DASHBOARD_CHARTS: 'dashboard:charts',
+  DAILY_TOTALS_GET: 'daily-totals:get',
 
   AUDIT_LIST: 'audit:list',
 
