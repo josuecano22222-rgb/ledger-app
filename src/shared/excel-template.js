@@ -81,7 +81,8 @@ export const COL_WIDTHS = {
   txCount: 12,
   income: 14,
   expense: 14,
-  netBalance: 14
+  netBalance: 14,
+  dayOfWeek: 18
 }
 
 export const COPY = {

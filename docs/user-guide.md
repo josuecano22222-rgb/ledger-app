@@ -13,6 +13,15 @@ This guide explains how to use Ledger from an end-user perspective.
 3. If this is a fresh install, use the default credentials printed in the terminal when the app first ran (`admin` / `admin123`).
 4. Go to **Settings → Change Password** and set a strong password (minimum 8 characters).
 
+### Remembering login credentials
+
+On the **Login** screen, press **Remember / remind me (save login)** if you want the app to keep your username and password permanently on this device instead of storing them elsewhere:
+
+- Credentials are encrypted locally (AES-GCM with a key kept in the app's private device storage) and never leave the device.
+- They are filled in automatically the next time the login screen appears; use the eye icon to reveal the password as a reminder.
+- Press **Forget saved login** to remove the saved credentials at any time.
+- If you change your password in **Settings → Change Password**, the remembered password is updated automatically.
+
 ### Navigation
 
 The sidebar provides access to:
@@ -111,6 +120,7 @@ The **Daily Totals** tab shows one row per day with the **day of the week** (Sat
 - **Date range mode**: choose a preset or custom from/to range to list every day in that period with the same daily totals.
 - Period summary cards show total income, total expenditure, net balance, and transaction count for the displayed days.
 - Dates follow your **Gregorian/Hijri** calendar preference and the weekday names follow your language.
+- **Export** (Manager+) — downloads an Excel workbook of the displayed rows (weekday, date, income, expenditure, net balance, count) with localized headers; on Android you can choose the save location on the device.
 
 ---
 

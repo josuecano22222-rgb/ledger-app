@@ -5,6 +5,7 @@ import { useAuthStore } from '../auth/auth-store.js'
 import { useSettingsStore } from './settings-store.js'
 import { translateError } from '../../lib/translate-error.js'
 import { isCapacitorNative } from '../../lib/platform.js'
+import { loadSavedCredentials, saveCredentials } from '../../lib/saved-credentials.js'
 import { ROLES, PERMISSIONS, roleHasPermission } from '@shared/permissions.js'
 import { CURRENCY_CODES } from '@shared/currencies.js'
 import { APP_VERSION } from '@shared/app-version.js'
@@ -65,6 +66,15 @@ export default function SettingsPage() {
     })
     if (!res.ok) setError(translateError(t, res.error))
     else {
+      // Keep remembered credentials in sync with the new password.
+      try {
+        const saved = await loadSavedCredentials()
+        if (saved?.username === user?.username) {
+          await saveCredentials(saved.username, passwordForm.next)
+        }
+      } catch {
+        // Password was changed; saved credentials remain best-effort.
+      }
       setMessage(t('settings.passwordChanged'))
       setPasswordForm({ current: '', next: '' })
     }

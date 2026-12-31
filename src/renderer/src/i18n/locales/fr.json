@@ -50,6 +50,12 @@
     "password": "Mot de passe",
     "signIn": "Se connecter",
     "signingIn": "Connexion…",
+    "rememberCredentials": "Se souvenir / mémoriser la connexion",
+    "forgetCredentials": "Oublier la connexion enregistrée",
+    "credentialsSavedHint": "L'identifiant et le mot de passe sont enregistrés en toute sécurité sur cet appareil et remplis automatiquement la prochaine fois.",
+    "credentialsSaveUnavailable": "Le stockage sécurisé des identifiants n'est pas disponible sur cet appareil.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
     "firstRunHint": "Première visite ? Utilisez <1>admin</1> / <2>admin123</2>, puis changez votre mot de passe dans les paramètres."
   },
   "roles": {

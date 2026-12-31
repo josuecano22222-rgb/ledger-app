@@ -2,6 +2,13 @@
 
 All notable changes to Ledger are documented here. Bump the version in `package.json` before every release (`npm run version:patch`).
 
+## [2.12.0] — 2026-12-31
+
+### Added
+- **Daily Totals export** to Excel (`.xlsx`) with weekday, date, total income, total expenditure, net balance, and transaction count; localized headers and mobile save-location picker
+- **Remember / remind me** button on the login screen to permanently save a username and password inside the app (AES-GCM encrypted with a local key), auto-fill them on future logins, show/hide the password, and forget saved credentials
+- Remembered passwords are updated automatically when changing your password in Settings
+
 ## [2.11.0] — 2026-12-31
 
 ### Added

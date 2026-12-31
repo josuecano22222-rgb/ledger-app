@@ -50,6 +50,12 @@
     "password": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
+    "rememberCredentials": "Remember / remind me (save login)",
+    "forgetCredentials": "Forget saved login",
+    "credentialsSavedHint": "Username and password are saved securely on this device and filled in automatically next time.",
+    "credentialsSaveUnavailable": "Secure credential storage is unavailable on this device.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "firstRunHint": "First time here? Use <1>admin</1> / <2>admin123</2>, then change your password immediately from Settings."
   },
   "roles": {

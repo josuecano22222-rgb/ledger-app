@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 import { useAuthStore } from '../auth/auth-store.js'
@@ -8,6 +8,16 @@ import { getStoredCalendar, setStoredCalendar } from '../../lib/calendar-pref.js
 import { translateError } from '../../lib/translate-error.js'
 import { dateRangeForPreset } from '@shared/date-range.js'
 import { isoDate, shiftDate, weekRangeForDate } from '@shared/daily-totals.js'
+import { PERMISSIONS, roleHasPermission } from '@shared/permissions.js'
+import {
+  bufferToBase64,
+  buildLedgerWorkbook,
+  defaultExcelFilename,
+  excelMime
+} from '@shared/excel-workbook.js'
+import ExportDestinationPicker, { EXPORT_DEST_DEVICE } from '../../components/mobile/ExportDestinationPicker.jsx'
+import { isCapacitorNative, shareOrDownloadFile } from '../../lib/platform.js'
+import { formatExportResult } from '../../lib/export-path.js'
 import PageHeader, {
   ErrorBanner,
   Label,
@@ -25,6 +35,8 @@ import {
   getPersistedDailyTotalsState,
   persistDailyTotalsState
 } from '../../lib/screen-filter-persist.js'
+
+const EXPORT_FIELDS = ['dayOfWeek', 'txDate', 'income', 'expense', 'netBalance', 'txCount']
 
 const RANGE_PRESETS = [
   'this_week',
@@ -92,6 +104,7 @@ export default function DailyTotalsPage() {
   const token = useAuthStore((s) => s.token)
   const user = useAuthStore((s) => s.user)
   const userId = user?.id
+  const canExport = roleHasPermission(user?.role, PERMISSIONS.REPORTS_EXPORT)
   const saved = getPersistedDailyTotalsState(userId)
   const today = isoDate()
 
@@ -108,6 +121,8 @@ export default function DailyTotalsPage() {
   const [range, setRange] = useState(() => weekRangeForDate(saved.selectedDate || today))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [exportDestination, setExportDestination] = useState(EXPORT_DEST_DEVICE)
+  const [exportMessage, setExportMessage] = useState(null)
 
   const load = useCallback(async (from, to) => {
     if (!token) return
@@ -197,6 +212,48 @@ export default function DailyTotalsPage() {
     load(dateFrom, dateTo)
   }
 
+  async function handleExport() {
+    setExportMessage(null)
+    const exportRows = rows.map((row) => ({
+      dayOfWeek: formatWeekday(row.date, i18n.language),
+      txDate: row.date,
+      income: row.income,
+      expense: row.expense,
+      netBalance: row.balance,
+      txCount: row.count
+    }))
+    const filename = defaultExcelFilename('daily-totals')
+    try {
+      const workbook = await buildLedgerWorkbook({
+        title: 'Ledger Daily Totals',
+        sheetTitle: 'Daily Totals',
+        rows: exportRows,
+        fields: EXPORT_FIELDS,
+        locale: i18n.language,
+        aggregates: summary,
+        filters: [`${range.from} — ${range.to}`, mode === 'week' ? 'week' : 'range']
+      })
+      const result = await shareOrDownloadFile({
+        content: bufferToBase64(workbook),
+        filename,
+        mime: excelMime(),
+        encoding: 'base64',
+        title: t('dailyTotals.title'),
+        destination: isCapacitorNative() ? exportDestination : 'share'
+      })
+      if (result?.cancelled) return
+      if (result?.savedToDevice) {
+        setExportMessage(t('export.savedToDevice', { path: formatExportResult(result, { filename }) }))
+      } else if (result?.savedInApp) {
+        setExportMessage(t('export.savedInApp', { path: formatExportResult(result, { filename }) }))
+      } else if (result?.downloaded) {
+        setExportMessage(t('importExport.exportDoneMobile', { count: exportRows.length }))
+      }
+    } catch (err) {
+      setError(translateError(t, err?.message) || t('errors.generic'))
+    }
+  }
+
   const Picker = calendar === 'hijri' ? HijriPicker : GregorianPicker
   const weekLabel = `${formatDate(range.from, undefined, calendar)} – ${formatDate(range.to, undefined, calendar)}`
 
@@ -228,9 +285,27 @@ export default function DailyTotalsPage() {
       <PageHeader
         title={t('dailyTotals.title')}
         subtitle={t('dailyTotals.subtitle')}
+        actions={
+          canExport && rows.length > 0 && (
+            <SecondaryButton onClick={handleExport}>
+              <Download size={14} />
+              {t('importExport.formatExcel')}
+            </SecondaryButton>
+          )
+        }
       />
 
       <ErrorBanner message={error} />
+      {exportMessage && (
+        <div className="mb-4 px-4 py-3 rounded-xl border border-ledger-green/30 bg-ledger-green/10 text-sm text-ledger-green">
+          {exportMessage}
+        </div>
+      )}
+      {isCapacitorNative() && canExport && rows.length > 0 && (
+        <div className="mb-4">
+          <ExportDestinationPicker value={exportDestination} onChange={setExportDestination} />
+        </div>
+      )}
 
       {mode === 'week' ? (
         <section className="mb-6 rounded-lg border border-surface-border bg-surface">
