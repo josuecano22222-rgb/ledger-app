@@ -1,0 +1,27 @@
+node_modules/
+out/
+dist/
+*.log
+
+# Desktop installers
+dist/desktop/
+
+# Mobile build
+dist/mobile/
+
+# Android signing (never commit)
+android/keystore.properties
+android/*.keystore
+android/local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated mobile html
+src/renderer/index.mobile.html

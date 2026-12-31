@@ -1,0 +1,139 @@
+{
+  "name": "ledger-app",
+  "version": "2.10.0",
+  "description": "Advanced Financial & Transaction Management System",
+  "main": "./out/main/index.js",
+  "author": "Ledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "prebuild": "node scripts/sync-version.js",
+    "prebuild:mobile": "node scripts/sync-version.js",
+    "build": "electron-vite build",
+    "build:win": "npm run build && electron-builder --win",
+    "build:linux": "npm run build && electron-builder --linux",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:desktop": "npm run build && electron-builder --win --linux --mac",
+    "build:mobile": "vite build --config vite.mobile.config.js",
+    "cap:sync": "npm run build:mobile && npx cap sync",
+    "cap:android": "npm run build:mobile && npx cap sync android && node scripts/ensure-offline-android.js",
+    "android:open": "npx cap open android",
+    "android:run": "npm run cap:android && npx cap run android",
+    "version:sync": "node scripts/sync-version.js",
+    "version:patch": "node scripts/bump-version.js patch",
+    "version:minor": "node scripts/bump-version.js minor",
+    "version:major": "node scripts/bump-version.js major",
+    "build:android": "npm run version:sync && npm run cap:android && cd android && gradlew.bat assembleRelease",
+    "build:android:debug": "npm run version:sync && npm run cap:android && cd android && gradlew.bat assembleDebug",
+    "build:android:bundle": "npm run version:sync && npm run cap:android && cd android && gradlew.bat bundleRelease",
+    "icons": "node scripts/generate-icons.js",
+    "prepare:production": "npm run version:sync && npm run icons",
+    "build:production": "npm run prepare:production && npm run build:desktop && npm run build:android",
+    "preview": "electron-vite preview",
+    "seed:test-data": "electron scripts/seed-electron-main.cjs",
+    "postinstall": "electron-builder install-app-deps && node scripts/install-electron.js",
+    "electron:install": "node scripts/install-electron.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3",
+    "@fontsource/ibm-plex-sans-arabic": "^5.2.9",
+    "@fontsource/inter": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.10.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
+    "electron-updater": "^6.3.4",
+    "exceljs": "^3.4.0",
+    "i18next": "^23.16.8",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
+    "lucide-react": "^0.445.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^15.7.4",
+    "react-router-dom": "^6.26.2",
+    "recharts": "^2.12.7",
+    "sql.js": "^1.12.0",
+    "xlsx": "^0.18.5",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.3",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "electron": "^44.7.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^5.0.0",
+    "png2icons": "^2.0.1",
+    "postcss": "^8.4.47",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^7.3.7"
+  },
+  "build": {
+    "appId": "com.ledgerapp.desktop",
+    "productName": "Ledger",
+    "copyright": "Copyright © 2026 Ledger",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist/desktop"
+    },
+    "files": [
+      "out/**/*"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ledger"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office;Finance",
+      "synopsis": "Financial & transaction management",
+      "description": "Offline ledger for income, expenses, reports, and backups."
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.finance",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "icon": "build/icon.icns"
+    }
+  }
+}
